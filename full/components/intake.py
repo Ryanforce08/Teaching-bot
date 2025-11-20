@@ -2,10 +2,11 @@ from enum import Enum
 from wpilib import DutyCycleEncoder
 from magicbot import will_reset_to
 from wpimath import units
-from phoenix5 import TalonSRX
+from phoenix5 import TalonSRX,TalonSRXControlMode
 from phoenix6.hardware import TalonFX
 from lemonlib.smart import SmartProfile
 from lemonlib.util import Alert, AlertType
+from rev import AbsoluteEncoder
 
 class IntakeAngle(float, Enum):
     UP = 5.0
@@ -26,8 +27,8 @@ class Intake:
     left_motor: TalonSRX
     right_motor: TalonSRX
     motor: TalonFX # This is the motor that powers the intake itself
-    left_encoder: DutyCycleEncoder
-    right_encoder: DutyCycleEncoder
+    left_encoder: AbsoluteEncoder
+    right_encoder: AbsoluteEncoder
 
     encoder_tolerance: float
     tolerance: units.degrees
@@ -52,10 +53,10 @@ class Intake:
         self.controller = self.profile.create_arm_controller("intake")
 
     def get_right_position(self):
-        return self.right_encoder.get()
+        return self.right_encoder.getPosition()
     
     def get_left_position(self):
-        return self.left_encoder.get()
+        return self.left_encoder.getPosition()
     
     def get_position(self):
         return (self.get_left_position() + self.get_right_position()) / 2.0
@@ -113,6 +114,6 @@ class Intake:
         if self.get_angle() < 0 and self.hinge_voltage > 0:
             self.hinge_voltage = 0
         # positive voltage = decrease angle = raise claw
-        self.left_motor.set(self.hinge_voltage/12.0)
+        self.left_motor.set(TalonSRXControlMode.PercentOutput,self.hinge_voltage/12.0)
 
 

@@ -6,57 +6,45 @@ from wpilib import DutyCycleEncoder
 from lemonlib.smart import SmartProfile
 
 from components.intake import Intake,IntakeAngle
+from components.drivetrain import Drivetrain    
 
 
 class myRobot(LemonRobot):
+    drivetrain: Drivetrain
     intake: Intake
 
     def createObjects(self):
-        """
-        This serves two purposes:
-
-        - It puts all of your motor/sensor initialization in the same
-          place, so that if you need to change a port/pin number it
-          makes it really easy to find it. Additionally, if you want
-          to create a simplified robot program to test a specific
-          thing, it makes it really easy to copy/paste it elsewhere
-
-        - It allows you to use the magic injection mechanism to share
-          variables between components
-
-        .. note:: Do not access your magic components in this function,
-                  as their instances have not been created yet. Do not
-                  create them either.
-        """
-
+        BRUSHLESS = SparkMax.MotorType.kBrushless
         # Drivetrain motors
-        self.front_left_motor = SparkMax(11)
-        self.front_right_motor = SparkMax(12)
-        self.back_left_motor = SparkMax(13)
-        self.back_right_motor = SparkMax(14)
+        self.front_left_motor = SparkMax(11, BRUSHLESS)
+        self.front_right_motor = SparkMax(12, BRUSHLESS)
+        self.back_left_motor = SparkMax(13, BRUSHLESS)
+        self.back_right_motor = SparkMax(14, BRUSHLESS)
 
         # intake stuff
         self.intake_left_motor = TalonSRX(21)
-        self.intakeright_motor = TalonSRX(22)
+        self.intake_right_motor = TalonSRX(22)
 
         self.intake_motor = TalonFX(23)
 
-        self.intake_right_encoder = DutyCycleEncoder(0)
-        self.intake_left_encoder = DutyCycleEncoder(1)
+        self.intake_right_encoder = self.back_right_motor.getAbsoluteEncoder()
+        self.intake_left_encoder = self.back_left_motor.getAbsoluteEncoder()
 
         self.intake_encoder_tolerance = 0.1
         self.intake_tolerance = 5.0
 
+
+        # recalc estimate
         self.intake_profile = SmartProfile(
             "intake",
             {
-                "kP": 0.15,
+                "kP": 9.48,
                 "kI": 0.0,
-                "kD": 0.0,
+                "kD": 7.66,
                 "kS": 0.0,
-                "kV": 0.0,
-                "kA": 0.0,
-                "kG": 0.0,
+                "kV": 4.05,
+                "kA": 0.46,
+                "kG": 2.14,
                 "kMaxV": 150.0,
                 "kMaxA": 500.0,
             },
