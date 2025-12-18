@@ -68,31 +68,33 @@ class PhysicsEngine:
         self.drive_sim = DifferentialDrivetrainSim(
             DCMotor.NEO(4),
             10.71,  # gear ratio
-            0.1, # MOI estimate
-            100, # mass estimate,
+            0.1,  # MOI estimate
+            100,  # mass estimate,
             0.0762,  # wheel radius in meters
             0.6,  # track width in meters
         )
 
         # Claw Simulation
-        self.arm_gearbox = DCMotor.falcon500(1)
+        self.arm_gearbox = DCMotor.CIM(2)
         self.arm_sim = SingleJointedArmSim(
-            self.arm_gearbox, # gearbox
-            robot.intake_arm_gear_ratio, # gear ratio
+            self.arm_gearbox,  # gearbox
+            robot.intake_arm_gear_ratio,  # gear ratio
             0.1,  # MOI gross estimate
             0.2,  # arm len estimate
-            units.degreesToRadians(IntakeAngle.SAFE_END.value), # min angle in radians
-            units.degreesToRadians(IntakeAngle.SAFE_START.value), # max angle in radians
-            False, # simulate gravity
-            units.degreesToRadians(IntakeAngle.UP.value), # initial angle in radians
+            units.degreesToRadians(IntakeAngle.SAFE_END.value),  # min angle in radians
+            units.degreesToRadians(
+                IntakeAngle.SAFE_START.value
+            ),  # max angle in radians
+            True,  # simulate gravity
+            units.degreesToRadians(IntakeAngle.UP.value),  # initial angle in radians
             [0, 0],
         )
         self.intake_right_encoder_sim = SparkAbsoluteEncoderSim(robot.back_right_motor)
-        self.intake_right_encoder_sim.setPosition(0.0)
+        self.intake_right_encoder_sim.setPosition(0.21)
         self.intake_right_motor_sim = robot.intake_right_motor.getSimCollection()
 
         self.intake_left_encoder_sim = SparkAbsoluteEncoderSim(robot.back_left_motor)
-        self.intake_left_encoder_sim.setPosition(0.0)
+        self.intake_left_encoder_sim.setPosition(0.21)
         self.intake_left_motor_sim = robot.intake_left_motor.getSimCollection()
 
         # Mechanism2d Visualization for Arm
@@ -120,11 +122,12 @@ class PhysicsEngine:
         self.physics_controller.field.setRobotPose(self.drive_sim.getPose())
 
         self.arm_sim.setInput(0, self.intake_left_motor_sim.getMotorOutputLeadVoltage())
+
+        arm_degrees = self.arm_sim.getAngleDegrees()
+        arm_rot = arm_degrees / 360.0
+        self.intake_left_encoder_sim.setPosition(arm_rot)
+        self.intake_right_encoder_sim.setPosition(arm_rot)
+
+        self.arm_ligament.setAngle(arm_degrees)
         self.arm_sim.update(tm_diff)
-
-        self.intake_left_encoder_sim.setPosition(self.arm_sim.getAngleDegrees() / 360.0)
-        self.intake_right_encoder_sim.setPosition(self.arm_sim.getAngleDegrees() / 360.0)
-
-        self.arm_ligament.setAngle(self.arm_sim.getAngleDegrees())
-
         self.drive_sim.update(tm_diff)

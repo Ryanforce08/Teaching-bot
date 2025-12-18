@@ -8,7 +8,7 @@ from wpimath.kinematics import (
 )
 from wpimath import units
 from lemonlib.smart import SmartProfile, SmartPreference
-from lemonlib import LemonCamera,fms_feedback
+from lemonlib import LemonCamera, fms_feedback
 import math
 from wpiutil import Sendable, SendableBuilder
 from wpimath.geometry import Pose2d, Rotation2d
@@ -25,7 +25,7 @@ class Drivetrain:
     back_right_motor: SparkMax
     front_left_motor: SparkMax
     back_left_motor: SparkMax
-    
+
     vX = will_reset_to(0.0)
     omega = will_reset_to(0.0)
 
@@ -76,7 +76,7 @@ class Drivetrain:
         )
 
         # Create the differential drive object
-        self.diff = DifferentialDrive(self.front_left_motor,self.front_right_motor)
+        self.diff = DifferentialDrive(self.front_left_motor, self.front_right_motor)
 
     def drive(self, vX: float, omega: float):
         """
@@ -87,4 +87,4 @@ class Drivetrain:
 
     def execute(self):
         # Drive the robot using the arcade drive method of the differential drive object. The inputs are the forward velocity and the angular velocity.
-        self.diff.arcadeDrive(self.vX,self.omega)
+        self.diff.arcadeDrive(self.vX, self.omega)
